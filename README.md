@@ -38,7 +38,7 @@ Claude Code에 OpenAI Codex를 연결해서 **Claude가 만들고, Codex가 검�
 - 휴대폰(360px)·태블릿(768px)·노트북(1280px) 대응
 
 ## 내용을 고치고 싶다면
-`index.html` 안의 `STEPS`(단계 내용)와 `FAQ`(자주 묻는 질문) 목록만 고치면 화면이 바뀝니다. 명령어나 화면 문구는 프로그램 버전에 따라 달라질 수 있어요(작성 기준: 2026년 12월, Windows 11, codex-cli 0.177).
+`index.html` 안의 `STEPS`(단계 내용)와 `FAQ`(자주 묻는 질문) 목록만 고치면 화면이 바뀝니다. 명령어나 화면 문구는 프로그램 버전에 따라 달라질 수 있어요(작성 기준: 2026년 12월, Windows 11, codex-cli 0.177.0, Claude Code 2.1.x).
 
 ---
 오성 바이브 허브 · 다섯 별, 하나의 코드 / Five Stars. One Code.

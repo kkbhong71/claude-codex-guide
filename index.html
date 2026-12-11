@@ -184,6 +184,7 @@ code.in{font:14px var(--f-mono);background:var(--cloud);border-radius:6px;paddin
 .toast.show{transform:translate(-50%,0);opacity:1}
 
 footer{max-width:1200px;margin:0 auto;padding:24px 16px 40px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;border-top:1px solid var(--line)}
+footer .ver{flex-basis:100%;order:3}
 footer .sig{font-family:var(--f-mono);color:var(--indigo)}
 .reset{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:44px;padding:0;font-size:13px}
 
@@ -221,6 +222,7 @@ footer .sig{font-family:var(--f-mono);color:var(--indigo)}
 
 <footer>
   <span><span class="sig">&lt;OVH/&gt;</span> 오성 바이브 허브 · 다섯 별, 하나의 코드</span>
+  <span class="ver">작성 2026-12 · Windows 11, codex-cli 0.177.0, Claude Code 2.1.x 기준. 도구가 업데이트되면 방법이 바뀔 수 있어요.</span>
   <span>Developed by <strong>K.G.B</strong> · <button class="reset" id="resetBtn">진행 기록 지우기</button></span>
 </footer>
 
@@ -290,6 +292,7 @@ const STEPS = [
         <p>서로 다른 회사의 AI 두 개를 연결하면, 한 AI가 놓친 실수를 다른 AI가 찾아 줘요. 사람이 동료에게 코드 검토를 받는 것과 같아요.</p>
       </div>
 
+      ${note('tip','이 가이드의 기준','2026년 12월, Windows 11에서 codex-cli 0.177.0과 Claude Code 2.1.x로 직접 해 본 순서예요. 도구가 업데이트되면 화면 문구나 명령어가 조금 달라질 수 있어요. 막히면 7단계를 먼저 보세요.')}
       <section class="block">
         <h2>준비물 세 가지</h2>
         <div class="grid3">
