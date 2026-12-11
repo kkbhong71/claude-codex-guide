@@ -161,6 +161,19 @@ code.in{font:14px var(--f-mono);background:var(--cloud);border-radius:6px;paddin
 .pager .btn{flex:1}
 @media (min-width:768px){.pager .btn{flex:none}}
 
+.cmd.prompt{background:var(--cloud);border:1px solid #C7CBF5}
+.cmd.prompt code{color:var(--text);white-space:pre-wrap;font-family:var(--f-ko);font-size:15px}
+.cmd.prompt code::before{content:""}
+.cmd.prompt .copy{color:var(--indigo);border-left-color:#C7CBF5}
+.cmd.prompt .copy:hover{background:#E0E4FF}
+.cmd.prompt .copy.ok{color:var(--ok)}
+.faq{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.faq summary{list-style:none;cursor:pointer;min-height:52px;padding:14px 44px 14px 16px;font-weight:700;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:16px;top:12px;font:700 20px var(--f-en);color:var(--indigo)}
+.faq[open] summary::after{content:"−"}
+.faq[open] summary{border-bottom:1px solid var(--line)}
+.faq>div{padding:12px 16px 4px}
 /* 준비 중(빈 상태) */
 .empty{text-align:center;padding:48px 16px;border:2px dashed var(--line);border-radius:var(--r);color:var(--muted)}
 .empty h2{font-size:18px;color:var(--text);margin:12px 0 8px}
@@ -237,7 +250,34 @@ const I = {
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cmd = (c, label) => `<div class="cmd"><code>${esc(c)}</code><button class="copy" data-copy="${esc(c)}" aria-label="${esc(label || c)} 명령어 복사">${I.copy}<span>복사</span></button></div>`;
 const success = (body, title='이렇게 나오면 성공') => `<div class="screen"><div class="bar">${I.check}${title}</div>${body}</div>`;
+const prompt = (c, label) => `<div class="cmd prompt"><code>${esc(c)}</code><button class="copy" data-copy="${esc(c)}" aria-label="${esc(label)} 복사">${I.copy}<span>복사</span></button></div>`;
 const note = (type, title, body) => `<div class="note ${type}">${type==='tip'?I.info:I.warn}<div><span class="nt">${title}</span><p>${body}</p></div></div>`;
+
+/* ---- 7단계 자주 묻는 질문: <details>를 써서 hover 없이 눌러서 펼친다 ---- */
+const FAQ = [
+  { q:'"이 시스템에서 스크립트를 실행할 수 없으므로…" 빨간 글씨가 나와요',
+    a:`<p>Windows가 npm 실행을 막은 거예요. PowerShell에 아래를 붙여 넣고, 물으면 <kbd>Y</kbd>를 눌러요. 내 계정에서 내려받은 서명된 스크립트만 허용하는 설정이에요.</p>${cmd('Set-ExecutionPolicy -Scope CurrentUser RemoteSigned','실행 정책 바꾸기')}<p>그다음 원래 명령어를 다시 입력해요.</p>` },
+  { q:'"codex(또는 claude)은(는) 인식되지 않습니다"가 나와요',
+    a:`<p>설치 직후라면 터미널을 <strong>닫았다가 다시 열고</strong> 해 보세요. 그래도 안 되면 설치가 안 된 거예요. Codex는 3단계, Claude Code는 1단계 안내를 다시 따라 해요.</p>` },
+  { q:'Codex 로그인은 됐는데 사용할 수 없다고 나와요',
+    a:`<p>무료 ChatGPT 계정으로 로그인됐을 가능성이 커요. 로그아웃 후 유료 계정으로 다시 로그인해요.</p>${cmd('codex logout','Codex 로그아웃')}${cmd('codex login','Codex 로그인')}` },
+  { q:'claude mcp add … 를 했더니 "Failed to connect"가 나와요',
+    a:`<p>최신 Codex에서는 그 방식이 동작하지 않아요. <code class="in">claude mcp remove codex</code>로 지우고 <a href="#step-4">4단계</a>의 플러그인 방식으로 설치해요.</p>` },
+  { q:'Claude Code에 "API Usage Billing"이 보여요',
+    a:`<p>쓴 만큼 요금이 나가는 상태예요. Claude Code 대화창에서 <code class="in">/login</code> → <strong>Claude account with subscription</strong>으로 바꿔요. <a href="#step-5">5단계</a>를 보세요.</p>` },
+  { q:'로그인하다가 "Choose a plan" 화면이 떠요',
+    a:`<p>무료 Claude 계정으로 로그인한 거예요. <strong>See plans</strong>를 누르지 말고, 유료로 결제한 메일 주소로 다시 로그인해요.</p>` },
+  { q:'/codex:review 가 동작하지 않아요',
+    a:`<p>지금 폴더가 git 저장소가 아니면 검토가 안 돼요. <code class="in">/exit</code>로 나와 PowerShell에서 <code class="in">git init</code>을 한 뒤 <code class="in">claude</code>를 다시 켜요. <a href="#step-6">6단계 ①</a>을 보세요.</p>` },
+  { q:'mkdir, cd 같은 명령어를 Claude 대화창에 입력했어요',
+    a:`<p>괜찮아요. <code class="in">/exit</code>를 입력해 Claude Code에서 나온 뒤, <code class="in">PS C:\\...&gt;</code>가 보이는 PowerShell에서 다시 입력해요.</p>` },
+  { q:'DeprecationWarning, "MCP servers need authentication" 이 계속 보여요',
+    a:`<p>이 작업과 상관없는 안내라서 무시해도 돼요.</p>` },
+  { q:'사용 한도를 넘었다고 나와요. 돈이 나가나요?',
+    a:`<p>구독으로 쓰는 중이라면 추가 요금은 없어요. 한도가 다시 찰 때까지 기다리면 돼요. 안내 문구에 다시 쓸 수 있는 시각이 함께 나와요.</p>` },
+  { q:'터미널에 붙여 넣기가 안 돼요',
+    a:`<p><kbd>Ctrl</kbd>+<kbd>V</kbd>가 안 되면 터미널 창 안에서 <strong>마우스 오른쪽 버튼</strong>을 눌러 보세요. 휴대폰에서 보고 있다면, 이 페이지를 PC에서 열어 복사 버튼을 쓰는 게 편해요.</p>` }
+];
 
 /* ---- 단계 데이터: 각 단계는 제목·요약·본문(html)을 가진다 ---- */
 const STEPS = [
@@ -323,11 +363,179 @@ const STEPS = [
         ${note('tip','팁: 시크릿 창 쓰기','브라우저에 여러 계정이 로그인되어 있어 헷갈리면, 로그인 단계에서 브라우저가 열렸을 때 주소를 복사해 <strong>시크릿 창</strong>(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>)에 붙여 넣고 유료 계정으로 로그인하면 확실해요.')}
       </section>`
   },
-  { id:3, short:'Codex 설치·로그인', soon:true, summary:'npm으로 Codex를 설치하고 ChatGPT 계정으로 로그인해요.' },
-  { id:4, short:'플러그인 연결', soon:true, summary:'Claude Code에 Codex 공식 플러그인을 설치해요.' },
-  { id:5, short:'Claude 구독 로그인', soon:true, summary:'종량제가 아닌 구독 계정으로 로그인되어 있는지 확인해요.' },
-  { id:6, short:'실습: 급식 투표 앱', soon:true, summary:'Claude가 만들고 Codex가 검토하는 흐름을 직접 해 봐요.' },
-  { id:7, short:'자주 막히는 곳', soon:true, summary:'실제로 나왔던 오류와 해결 방법을 모았어요.' }
+  { id:3, short:'Codex 설치·로그인', title:'Codex 설치하고 로그인하기',
+    lead:'Codex를 내 컴퓨터에 설치하고, 2단계에서 확인한 ChatGPT 유료 계정으로 로그인해요.',
+    html:()=>`
+      <section class="block">
+        <h2>① Codex 설치</h2>
+        <p>PowerShell(1단계에서 연 터미널)에 아래 명령어를 붙여 넣고 <kbd>Enter</kbd>를 눌러요. 1~2분 걸릴 수 있어요.</p>
+        ${cmd('npm install -g @openai/codex','Codex 설치')}
+        ${success(`<pre><span class="hl">added 1 package</span> in 12s
+<span class="dim">npm notice New major version of npm available! ...</span></pre>`,'added ... 가 보이면 성공')}
+        ${note('tip','"npm notice New version ..." 문구는 무시해도 돼요','npm 자체를 업데이트하라는 안내일 뿐, 설치는 이미 끝났어요.')}
+      </section>
+
+      <section class="block">
+        <h2>② 설치 확인</h2>
+        ${cmd('codex --version','Codex 버전 확인')}
+        ${success(`<pre><span class="hl">codex-cli 0.177.0</span></pre>`,'codex-cli 와 숫자가 나오면 성공 (숫자는 달라도 돼요)')}
+      </section>
+
+      <section class="block">
+        <h2>③ ChatGPT 계정으로 로그인</h2>
+        ${cmd('codex login','Codex 로그인')}
+        <ol class="do">
+          <li>브라우저가 자동으로 열려요.</li>
+          <li><strong>Sign in with ChatGPT</strong>를 골라요. API 키로 로그인하는 방법은 쓰지 않아요(요금이 따로 나가요).</li>
+          <li>2단계에서 메모한 <strong>유료 계정 메일 주소</strong>로 로그인해요.</li>
+          <li>브라우저에 완료 화면이 뜨면 터미널로 돌아와요.</li>
+        </ol>
+        ${success(`<pre><span class="hl">Successfully logged in</span></pre>`)}
+        ${note('warn','이미 다른 계정으로 로그인되어 있었다면','브라우저가 자동으로 무료 계정을 고를 수 있어요. 로그인 화면에서 메일 주소를 꼭 확인하고, 다르면 2단계의 <strong>시크릿 창</strong> 팁을 써 보세요.')}
+      </section>`
+  },
+  { id:4, short:'플러그인 연결', title:'Claude Code에 Codex 플러그인 연결하기',
+    lead:'OpenAI가 만든 공식 플러그인을 설치하면 Claude Code 안에서 Codex를 부를 수 있어요.',
+    html:()=>`
+      <section class="block">
+        <h2>① 플러그인 가게(마켓플레이스) 등록</h2>
+        <p>PowerShell에 붙여 넣어요. Claude Code를 켜지 않은 상태에서 입력해요.</p>
+        ${cmd('claude plugin marketplace add openai/codex-plugin-cc','마켓플레이스 등록')}
+        ${success(`<pre><span class="dim">...</span>
+<span class="hl">Successfully added marketplace</span> <span class="dim">...</span></pre>`,'Successfully added 가 보이면 성공')}
+      </section>
+
+      <section class="block">
+        <h2>② Codex 플러그인 설치</h2>
+        ${cmd('claude plugin install codex@openai-codex','Codex 플러그인 설치')}
+        ${success(`<pre><span class="dim">...</span>
+<span class="hl">Successfully installed plugin</span> <span class="dim">...</span></pre>`,'Successfully installed 가 보이면 성공')}
+        ${note('tip','설치가 잘 되었는지는 5단계 마지막에 확인해요','Claude Code에 구독 계정으로 로그인한 뒤 <code class="in">/codex:setup</code>으로 연결 상태를 점검해요.')}
+      </section>
+
+      <section class="block">
+        <h2>인터넷에서 본 "MCP 방식"은 왜 안 쓰나요?</h2>
+        <p>예전 안내에는 <code class="in">claude mcp add codex -- codex mcp-server</code> 명령어가 자주 나와요. 그런데 최신 Codex에서는 이 방식이 <strong>Failed to connect</strong>로 실패했어요. 그래서 공식 플러그인 방식을 써요.</p>
+        ${note('bad','이미 MCP 방식으로 등록했다면','PowerShell에서 <code class="in">claude mcp remove codex</code>로 지운 뒤 위 방법으로 설치해요.')}
+      </section>`
+  },
+  { id:5, short:'Claude 구독 로그인', title:'Claude Code를 구독 계정으로 로그인하기',
+    lead:'Claude Code가 "종량제"로 로그인되어 있으면 요금이 따로 나가요. 구독 계정인지 꼭 확인해요.',
+    html:()=>`
+      <section class="block">
+        <h2>① Claude Code 켜기</h2>
+        ${cmd('claude','Claude Code 실행')}
+        <p>처음 켜면 질문이 몇 개 나와요. 이렇게 고르면 돼요.</p>
+        <table class="vs">
+          <thead><tr><th>질문</th><th>고를 것</th></tr></thead>
+          <tbody>
+            <tr><td data-h="질문">이 폴더를 믿나요? (trust this folder)</td><td data-h="고를 것"><strong>Yes, I trust this folder</strong></td></tr>
+            <tr><td data-h="질문">전체 화면 표시(renderer)를 쓸까요?</td><td data-h="고를 것"><strong>Not now</strong></td></tr>
+            <tr><td data-h="질문">자동 압축(autocompact) 설정</td><td data-h="고를 것">그대로 <kbd>Enter</kbd></td></tr>
+          </tbody>
+        </table>
+        <p>방향키 <kbd>↑</kbd><kbd>↓</kbd>로 고르고 <kbd>Enter</kbd>로 정해요.</p>
+      </section>
+
+      <section class="block">
+        <h2>② 어떤 계정으로 로그인되어 있는지 보기</h2>
+        <p>시작 화면 위쪽 상자에 계정 종류가 적혀 있어요.</p>
+        <table class="vs">
+          <thead><tr><th>보이는 글자</th><th>뜻</th><th>할 일</th></tr></thead>
+          <tbody>
+            <tr><td data-h="보이는 글자"><strong>Claude Pro</strong> (또는 Max)</td><td data-h="뜻">구독으로 사용 중</td><td data-h="할 일">③을 건너뛰고 ④로</td></tr>
+            <tr><td data-h="보이는 글자"><strong>API Usage Billing</strong></td><td data-h="뜻">쓴 만큼 요금이 나가는 종량제</td><td data-h="할 일">③에서 바꾸기</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="block">
+        <h2>③ 구독 계정으로 다시 로그인</h2>
+        <p>Claude Code 대화창(<code class="in">&gt;</code> 표시가 있는 입력칸)에 입력해요.</p>
+        ${cmd('/login','로그인 명령')}
+        <ol class="do">
+          <li>목록에서 <strong>1. Claude account with subscription</strong>을 골라요.</li>
+          <li>브라우저가 열리면 2단계에서 메모한 <strong>Claude 유료 계정</strong>으로 로그인하고, 허용 버튼을 눌러요.</li>
+          <li>터미널로 돌아오면 로그인 완료 문구가 나와요.</li>
+        </ol>
+        ${note('bad','"Choose a plan" 화면이 뜨면 멈추세요','그 계정은 무료 계정이에요. <strong>See plans</strong>를 누르지 말고, 로그아웃한 뒤 유료로 결제한 메일 주소로 다시 로그인해요.')}
+        ${success(`<pre><span class="dim">╭──────────────────────────────╮</span>
+<span class="dim">│</span> Welcome to Claude Code
+<span class="dim">│</span> <span class="hl">Claude Pro</span>
+<span class="dim">╰──────────────────────────────╯</span></pre>`,'Claude Pro 가 보이면 성공')}
+      </section>
+
+      <section class="block">
+        <h2>④ Codex 연결 점검</h2>
+        ${cmd('/codex:setup','Codex 연결 점검')}
+        ${success(`<pre>Codex      <span class="hl">Ready</span>
+Auth       <span class="hl">Auth verified</span></pre>`,'Ready 와 Auth verified 가 보이면 연결 완료')}
+        ${note('tip','무시해도 되는 문구','<code class="in">DeprecationWarning</code>, <code class="in">9 MCP servers need authentication</code> 같은 노란 글씨는 이 작업과 상관없어요.')}
+      </section>`
+  },
+  { id:6, short:'실습: 급식 투표 앱', title:'실습: 급식 투표 앱 만들고 검토받기',
+    lead:'Claude가 앱을 만들고 → Codex가 검토하고 → Claude가 고치는 흐름을 직접 해 봐요.',
+    html:()=>`
+      ${note('warn','가장 흔한 실수','아래 ①의 명령어를 Claude Code 대화창 안에 입력하는 경우가 많아요. 줄 앞이 <code class="in">PS C:\\...&gt;</code>이면 PowerShell, 테두리 상자 안의 <code class="in">&gt;</code>이면 Claude Code예요. Claude Code가 켜져 있으면 <code class="in">/exit</code>로 먼저 나와요.')}
+
+      <section class="block">
+        <h2>① 연습용 폴더 만들기 <span class="tag">PowerShell</span></h2>
+        <p>Codex 검토는 <strong>git 저장소</strong>로 만든 폴더에서만 동작해요. 한 줄씩 차례로 붙여 넣어요.</p>
+        ${cmd('git --version','git 설치 확인')}
+        ${note('tip','"인식되지 않습니다"가 나오면','<a href="https://git-scm.com/download/win" target="_blank" rel="noopener">git-scm.com</a>에서 Git for Windows를 설치하고 터미널을 다시 열어요.')}
+        ${cmd('mkdir C:\\OVH\\test-app','폴더 만들기')}
+        ${cmd('cd C:\\OVH\\test-app','폴더로 이동')}
+        ${cmd('git init','git 저장소로 만들기')}
+        ${cmd('claude','Claude Code 실행')}
+      </section>
+
+      <section class="block">
+        <h2>② Claude에게 앱 만들어 달라고 하기 <span class="tag">Claude Code</span></h2>
+        <p>아래 부탁 글을 복사해 Claude Code 대화창에 붙여 넣어요. 파일을 만들어도 되냐고 물으면 <strong>Yes</strong>를 골라요.</p>
+        ${prompt('오늘 점심 급식 메뉴 3개 중 하나에 투표하는 웹페이지를 index.html 한 파일로 만들어줘. 중학생이 휴대폰으로 쓰기 쉽게 큰 버튼으로 만들고, 투표 결과는 막대그래프로 보여줘. 데이터는 브라우저에만 저장해.','급식 투표 앱 부탁 글')}
+      </section>
+
+      <section class="block">
+        <h2>③ Codex에게 검토받기</h2>
+        ${cmd('/codex:review','Codex 검토')}
+        <ol class="do">
+          <li>어떻게 기다릴지 물으면 <strong>Wait for results</strong>를 골라요.</li>
+          <li>잠시 뒤 Codex가 찾은 문제 목록이 나와요. 앞의 <strong>P1, P2, P3</strong>는 중요도예요. 숫자가 작을수록 중요해요.</li>
+        </ol>
+        ${success(`<pre><span class="dim">Codex review</span>
+[<span class="hl">P2</span>] 같은 사람이 여러 번 투표할 수 있음
+[<span class="hl">P2</span>] ...
+[<span class="hl">P2</span>] ...</pre>`,'이런 식으로 문제 목록이 나오면 성공 (내용은 매번 달라요)')}
+      </section>
+
+      <section class="block">
+        <h2>④ Claude에게 고치게 하기</h2>
+        ${prompt('방금 Codex 검토에서 나온 문제들을 고쳐줘.','고쳐 달라는 부탁 글')}
+        <p>다 고치면 <code class="in">/codex:review</code>를 한 번 더 해요.</p>
+      </section>
+
+      <section class="block">
+        <h2>⑤ 언제 멈출까요? (오늘의 핵심)</h2>
+        <p>실제로 해 보니, 처음 검토에서 P2가 3건 나왔고 고친 뒤 다시 검토하자 <strong>훨씬 드문 상황</strong>의 지적 2건이 나왔어요. 검토는 할 때마다 새 지적을 찾아낼 수 있어요.</p>
+        ${note('tip','멈추는 기준','P1·P2처럼 <strong>학생이 실제로 겪을 문제</strong>는 고치고, 아주 드문 상황만 남았다면 거기서 멈추는 것도 좋은 판단이에요. 끝없이 고치면 오히려 코드가 복잡해져요.')}
+      </section>
+
+      <section class="block">
+        <h2>더 해 보기: Codex에게 일 맡기기</h2>
+        <p>검토뿐 아니라 일을 통째로 Codex에게 맡길 수도 있어요. Claude가 막혔을 때 다른 시각으로 풀어 보게 할 때 좋아요.</p>
+        ${cmd('/codex:rescue 투표 결과를 초기화하는 버튼을 추가해줘','Codex에게 작업 맡기기')}
+      </section>`
+  },
+  { id:7, short:'자주 막히는 곳', title:'자주 막히는 곳과 해결 방법',
+    lead:'따라 하다가 자주 막히는 문제들이에요. 제목을 누르면 해결 방법이 펼쳐져요.',
+    html:()=> FAQ.map(f => `<details class="faq"><summary>${f.q}</summary><div>${f.a}</div></details>`).join('') + `
+      <div class="hero" style="margin-top:32px">
+        <div class="kicker">&lt;OVH/&gt; 완주</div>
+        <h1>이제 AI 짝꿍과 함께 만들어요</h1>
+        <p>앞으로 앱을 만들 때마다 마지막에 <code class="in" style="background:rgba(255,255,255,.12);color:#fff">/codex:review</code> 한 번. 내가 놓친 실수를 다른 AI가 한 번 더 잡아 줘요.</p>
+      </div>`
+  }
+
 ];
 
 /* ---- 상태: 앱 전체의 데이터는 이 객체 하나 ---- */
